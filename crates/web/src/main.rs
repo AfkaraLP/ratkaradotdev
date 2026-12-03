@@ -43,7 +43,9 @@ async fn run() -> Result<(), JsValue> {
     let font_size = [16.0, 13.0][usize::from(narrow)];
     // the glyph atlas is rasterized lazily, so every face the ui uses has to be there first
     for style in ["", "bold ", "italic ", "bold italic "] {
-        let load = document.fonts().load(&format!("{style}{font_size}px \"{FONT}\""));
+        let load = document
+            .fonts()
+            .load(&format!("{style}{font_size}px \"{FONT}\""));
         _ = JsFuture::from(load).await;
     }
 
