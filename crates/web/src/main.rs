@@ -41,9 +41,11 @@ async fn run() -> Result<(), JsValue> {
 
     let narrow = window.inner_width()?.as_f64().unwrap_or_default() < 640.0;
     let font_size = [16.0, 13.0][usize::from(narrow)];
-    // the glyph atlas is rasterized once, so the webfont has to be there first
-    let load = document.fonts().load(&format!("{font_size}px \"{FONT}\""));
-    _ = JsFuture::from(load).await;
+    // the glyph atlas is rasterized lazily, so every face the ui uses has to be there first
+    for style in ["", "bold ", "italic ", "bold italic "] {
+        let load = document.fonts().load(&format!("{style}{font_size}px \"{FONT}\""));
+        _ = JsFuture::from(load).await;
+    }
 
     #[allow(clippy::cast_possible_truncation)]
     let year = year_from_unix((Date::now() / 1000.0) as i64);
